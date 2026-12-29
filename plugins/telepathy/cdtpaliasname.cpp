@@ -7,9 +7,9 @@
 
 #include "cdtpaliasname.h"
 
-bool cdtpNameFollowsAlias(const QContactName &name, const QString &previousAlias)
+bool cdtpNameFollowsAlias(const QContactName &name, const QString &previousAlias, const QString &alias)
 {
-    return name.isEmpty()
-        || (!previousAlias.isEmpty()
-            && name.value<QString>(QContactName::FieldCustomLabel) == previousAlias);
+    const QString label(name.value<QString>(QContactName::FieldCustomLabel));
+    return label != alias
+        && (name.isEmpty() || (!previousAlias.isEmpty() && label == previousAlias));
 }

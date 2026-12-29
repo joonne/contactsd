@@ -1369,15 +1369,15 @@ CDTpContact::Changes updateContactDetails(QNetworkAccessManager &network, QConta
         QContactNickname nickname = existing.detail<QContactNickname>();
 
         const QString newNickname(contact->alias().trimmed());
-        if (nickname.nickname() != newNickname) {
-            const QContactName name(existing.detail<QContactName>());
-            if (!newNickname.isEmpty() && cdtpNameFollowsAlias(name, nickname.nickname())) {
-                QContactName newName(nameFromAlias(name, newNickname));
-                if (!storeContactDetail(existing, newName, SRC_LOC)) {
-                    qCWarning(lcContactsd) << SRC_LOC << "Unable to save name to contact for:" << contactAddress;
-                }
+        const QContactName name(existing.detail<QContactName>());
+        if (!newNickname.isEmpty() && cdtpNameFollowsAlias(name, nickname.nickname(), newNickname)) {
+            QContactName newName(nameFromAlias(name, newNickname));
+            if (!storeContactDetail(existing, newName, SRC_LOC)) {
+                qCWarning(lcContactsd) << SRC_LOC << "Unable to save name to contact for:" << contactAddress;
             }
+        }
 
+        if (nickname.nickname() != newNickname) {
             nickname.setNickname(newNickname);
 
             if (!storeContactDetail(existing, nickname, SRC_LOC)) {

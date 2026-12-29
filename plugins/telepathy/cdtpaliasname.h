@@ -13,8 +13,10 @@
 
 QTCONTACTS_USE_NAMESPACE
 
-// Whether a contact's name is to follow its alias, which was previousAlias:
-// the name is the one taken from that alias, or the contact has none.
-bool cdtpNameFollowsAlias(const QContactName &name, const QString &previousAlias);
+// Whether a contact's name is to be taken from its alias, which was
+// previousAlias: the name is the one taken from that alias, or the contact
+// has none.
+bool cdtpNameFollowsAlias(const QContactName &name, const QString &previousAlias,
+                          const QString &alias);
 
 #endif // CDTPALIASNAME_H
