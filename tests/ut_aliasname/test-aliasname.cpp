@@ -12,7 +12,7 @@ class TestAliasName : public QObject
 private slots:
     void aContactWithoutANameFollowsItsAlias()
     {
-        QVERIFY(cdtpNameFollowsAlias(QContactName(), QString(), QStringLiteral("Ada")));
+        QVERIFY(cdtpNameFollowsAlias(QContactName(), QStringLiteral("id1"), QString(), QStringLiteral("Ada")));
     }
 
     void aNameOfItsOwnStays()
@@ -20,7 +20,7 @@ private slots:
         QContactName name;
         name.setFirstName(QStringLiteral("Grandma"));
 
-        QVERIFY(!cdtpNameFollowsAlias(name, QStringLiteral("Ada Lovelace"), QStringLiteral("Ada")));
+        QVERIFY(!cdtpNameFollowsAlias(name, QStringLiteral("id1"), QStringLiteral("Ada Lovelace"), QStringLiteral("Ada")));
     }
 
     // contactsd names a new contact from its alias, keeping the alias as the
@@ -32,7 +32,7 @@ private slots:
         name.setLastName(QStringLiteral("Lovelace"));
         name.setValue(QContactName::FieldCustomLabel, QStringLiteral("Ada Lovelace"));
 
-        QVERIFY(cdtpNameFollowsAlias(name, QStringLiteral("Ada Lovelace"), QStringLiteral("Ada")));
+        QVERIFY(cdtpNameFollowsAlias(name, QStringLiteral("id1"), QStringLiteral("Ada Lovelace"), QStringLiteral("Ada")));
     }
 
     // Without a change of alias, as when contactsd starts, a name it took
@@ -43,7 +43,19 @@ private slots:
         name.setFirstName(QStringLiteral("Ada"));
         name.setValue(QContactName::FieldCustomLabel, QStringLiteral("Ada"));
 
-        QVERIFY(!cdtpNameFollowsAlias(name, QStringLiteral("Ada"), QStringLiteral("Ada")));
+        QVERIFY(!cdtpNameFollowsAlias(name, QStringLiteral("id1"), QStringLiteral("Ada"), QStringLiteral("Ada")));
+    }
+
+    // Until a contact is named, Telepathy gives their ID as their alias: a
+    // name taken from it is no name of theirs.
+    void aNameTakenFromTheContactsIdFollows()
+    {
+        QContactName name;
+        name.setFirstName(QStringLiteral("id1"));
+        name.setValue(QContactName::FieldCustomLabel, QStringLiteral("id1"));
+
+        QVERIFY(cdtpNameFollowsAlias(name, QStringLiteral("id1"), QStringLiteral("Deleted Account"),
+                                     QStringLiteral("Deleted Account")));
     }
 };
 

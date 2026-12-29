@@ -14,9 +14,10 @@
 QTCONTACTS_USE_NAMESPACE
 
 // Whether a contact's name is to be taken from its alias, which was
-// previousAlias: the name is the one taken from that alias, or the contact
-// has none.
-bool cdtpNameFollowsAlias(const QContactName &name, const QString &previousAlias,
+// previousAlias: the name is the one taken from that alias, or from the
+// contact's ID, which Telepathy gives as the alias of an unnamed contact, or
+// the contact has none.
+bool cdtpNameFollowsAlias(const QContactName &name, const QString &id, const QString &previousAlias,
                           const QString &alias);
 
 #endif // CDTPALIASNAME_H

@@ -1370,7 +1370,7 @@ CDTpContact::Changes updateContactDetails(QNetworkAccessManager &network, QConta
 
         const QString newNickname(contact->alias().trimmed());
         const QContactName name(existing.detail<QContactName>());
-        if (!newNickname.isEmpty() && cdtpNameFollowsAlias(name, nickname.nickname(), newNickname)) {
+        if (!newNickname.isEmpty() && cdtpNameFollowsAlias(name, contact->id(), nickname.nickname(), newNickname)) {
             QContactName newName(nameFromAlias(name, newNickname));
             if (!storeContactDetail(existing, newName, SRC_LOC)) {
                 qCWarning(lcContactsd) << SRC_LOC << "Unable to save name to contact for:" << contactAddress;
