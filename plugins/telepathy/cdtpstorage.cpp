@@ -36,6 +36,7 @@
 #include <seasidecache.h>
 
 #include "cdtpaliasname.h"
+#include "cdtpchanges.h"
 
 #include <QContact>
 #include <QContactManager>
@@ -446,33 +447,9 @@ bool storeContactDetail(QContact &contact, QContactDetail &detail, const QString
     return true;
 }
 
-DetailList contactChangesList(CDTpContact::Changes changes)
-{
-    DetailList rv;
-
-    if ((changes & CDTpContact::Information) == 0) {
-        if (changes & CDTpContact::Alias) {
-            rv.append(detailType<QContactNickname>());
-        }
-        if (changes & CDTpContact::Presence) {
-            rv.append(detailType<QContactPresence>());
-            rv.append(detailType<QContactGlobalPresence>());
-        }
-        if (changes & CDTpContact::Capabilities) {
-            rv.append(detailType<QContactOnlineAccount>());
-            rv.append(detailType<QContactOriginMetadata>());
-        }
-        if (changes & CDTpContact::Avatar) {
-            rv.append(detailType<QContactAvatar>());
-        }
-    }
-
-    return rv;
-}
-
 bool storeContact(QContact &contact, const QString &location, CDTpContact::Changes changes = CDTpContact::All)
 {
-    const DetailList updates = contactChangesList(changes);
+    const DetailList updates = cdtpChangedDetails(changes);
     const bool minimizedUpdate(!updates.isEmpty());
 
 #ifdef DEBUG_OVERLOAD
@@ -678,7 +655,7 @@ void updateContacts(const QString &location, CDTpStorage::ContactChangeSet *save
 
             if (saveList && !saveList->isEmpty()) {
                 // Restrict the update to only modify the detail types that have changed for these contacts
-                const DetailList detailList(contactChangesList(changes));
+                const DetailList detailList(cdtpChangedDetails(changes));
 
                 QElapsedTimer t;
                 t.start();
@@ -1375,6 +1352,8 @@ CDTpContact::Changes updateContactDetails(QNetworkAccessManager &network, QConta
             if (!storeContactDetail(existing, newName, SRC_LOC)) {
                 qCWarning(lcContactsd) << SRC_LOC << "Unable to save name to contact for:" << contactAddress;
             }
+
+            contactChanges |= CDTpContact::Alias;
         }
 
         if (nickname.nickname() != newNickname) {

@@ -1,4 +1,8 @@
 #include "cdtpaliasname.h"
+#include "cdtpchanges.h"
+
+// The extensions' definitions, as the plugin links them.
+#include <qcontactoriginmetadata_impl.h>
 
 #include <QContactName>
 #include <QtTest>
@@ -56,6 +60,12 @@ private slots:
 
         QVERIFY(cdtpNameFollowsAlias(name, QStringLiteral("id1"), QStringLiteral("Deleted Account"),
                                      QStringLiteral("Deleted Account")));
+    }
+
+    // The name follows the alias, so a change of alias stores it too.
+    void aChangeOfAliasStoresTheName()
+    {
+        QVERIFY(cdtpChangedDetails(CDTpContact::Alias).contains(QContactName::Type));
     }
 };
 

@@ -54,7 +54,8 @@ HEADERS  = cdtpaccount.h \
     buddymanagementadaptor.h \
     devicepresenceadaptor.h \
     cdtpavatarupdate.h \
-    cdtpaliasname.h
+    cdtpaliasname.h \
+    cdtpchanges.h
 
 SOURCES  = cdtpaccount.cpp \
     cdtpaccountcacheloader.cpp \
@@ -67,7 +68,8 @@ SOURCES  = cdtpaccount.cpp \
     buddymanagementadaptor.cpp \
     devicepresenceadaptor.cpp \
     cdtpavatarupdate.cpp \
-    cdtpaliasname.cpp
+    cdtpaliasname.cpp \
+    cdtpchanges.cpp
 
 VERSIONED_PACKAGENAME=contactsd-1.0
 
