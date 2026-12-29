@@ -9,8 +9,6 @@
 
 #include <QContactAvatar>
 #include <QContactGlobalPresence>
-#include <QContactName>
-#include <QContactNickname>
 #include <QContactOnlineAccount>
 #include <QContactOriginMetadata>
 #include <QContactPresence>
@@ -19,11 +17,9 @@ QList<QContactDetail::DetailType> cdtpChangedDetails(CDTpContact::Changes change
 {
     QList<QContactDetail::DetailType> rv;
 
-    if ((changes & CDTpContact::Information) == 0) {
-        if (changes & CDTpContact::Alias) {
-            rv.append(QContactNickname::Type);
-            rv.append(QContactName::Type);
-        }
+    // A change of alias renames the contact, and so changes its display
+    // label: the whole contact is stored.
+    if ((changes & (CDTpContact::Information | CDTpContact::Alias)) == 0) {
         if (changes & CDTpContact::Presence) {
             rv.append(QContactPresence::Type);
             rv.append(QContactGlobalPresence::Type);
@@ -38,4 +34,12 @@ QList<QContactDetail::DetailType> cdtpChangedDetails(CDTpContact::Changes change
     }
 
     return rv;
+}
+
+CDTpContact::Changes cdtpChangesToStore(CDTpContact::Changes requested, CDTpContact::Changes made)
+{
+    // A contact without a cached record is stored whole.
+    if ((requested & CDTpContact::Added) == CDTpContact::Added)
+        return CDTpContact::All;
+    return made;
 }

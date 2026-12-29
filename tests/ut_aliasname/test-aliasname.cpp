@@ -63,10 +63,11 @@ private slots:
                                      QStringLiteral("Deleted Account")));
     }
 
-    // The name follows the alias, so a change of alias stores it too.
-    void aChangeOfAliasStoresTheName()
+    // The name follows the alias, and the display label the name: a change
+    // of alias stores the whole contact.
+    void aChangeOfAliasStoresTheWholeContact()
     {
-        QVERIFY(cdtpChangedDetails(CDTpContact::Alias).contains(QContactName::Type));
+        QVERIFY(cdtpChangedDetails(CDTpContact::Alias).isEmpty());
     }
 
     void aRosterCacheOfAnotherVersionIsNotRead()
@@ -100,6 +101,32 @@ private slots:
 
         QDataStream in(data);
         QVERIFY((cdtpReadRosterCache<QHash<QString, int>>(in).isEmpty()));
+    }
+
+    // Contacts renamed before a rename stored their display label are
+    // synchronised in full once more, to file them under their new names.
+    void aRosterCacheFromBeforeRenamesStoredTheLabelIsNotRead()
+    {
+        QByteArray data;
+        QDataStream out(&data, QIODevice::WriteOnly);
+        out << 2 << QHash<QString, int>({ { QStringLiteral("id1"), 1 } });
+
+        QDataStream in(data);
+        QVERIFY((cdtpReadRosterCache<QHash<QString, int>>(in).isEmpty()));
+    }
+
+    // A contact without a cached record, as after a new cache version, is
+    // stored whole, even with nothing of it changed.
+    void aContactWithoutACachedRecordIsStoredWhole()
+    {
+        QCOMPARE(int(cdtpChangesToStore(CDTpContact::Added, CDTpContact::Changes())),
+                 int(CDTpContact::All));
+    }
+
+    void aCachedContactStoresWhatChanged()
+    {
+        QCOMPARE(int(cdtpChangesToStore(CDTpContact::Presence | CDTpContact::Alias, CDTpContact::Presence)),
+                 int(CDTpContact::Presence));
     }
 };
 

@@ -10,9 +10,10 @@
 
 #include <QDataStream>
 
-// The version of the roster cache's format. 2: contacts stored before their
-// names followed their aliases are synchronised in full once.
-static const int CDTpRosterCacheVersion = 2;
+// The version of the roster cache's format. A new version synchronises the
+// contacts in full once: 2, as names now follow aliases; 3, as a rename now
+// stores the display label.
+static const int CDTpRosterCacheVersion = 3;
 
 // The roster cache a stream holds; none if written in another version.
 template<typename Cache>

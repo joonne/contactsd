@@ -2135,7 +2135,7 @@ void CDTpStorage::updateContactChanges(CDTpContactPtr contactWrapper, CDTpContac
             needAllChanges = true;
         }
 
-        changes = updateContactDetails(mNetwork, existing, contactWrapper, changes);
+        changes = cdtpChangesToStore(changes, updateContactDetails(mNetwork, existing, contactWrapper, changes));
         if (needAllChanges) changes = CDTpContact::All;
         appendContactChange(saveSet, existing, changes);
     }

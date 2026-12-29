@@ -18,4 +18,7 @@ QTCONTACTS_USE_NAMESPACE
 // The details a contact's changes touch, to store only those; none for all.
 QList<QContactDetail::DetailType> cdtpChangedDetails(CDTpContact::Changes changes);
 
+// The changes to store for a contact, of those requested and those made.
+CDTpContact::Changes cdtpChangesToStore(CDTpContact::Changes requested, CDTpContact::Changes made);
+
 #endif // CDTPCHANGES_H
