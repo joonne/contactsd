@@ -23,7 +23,7 @@
 PACKAGENAME = contactsd
 
 TEMPLATE = subdirs
-SUBDIRS += libtelepathy ut_birthdayplugin ut_telepathyplugin ut_simplugin
+SUBDIRS += libtelepathy ut_birthdayplugin ut_telepathyplugin ut_simplugin ut_aliasname
 
 ut_telepathyplugin.depends = libtelepathy
 

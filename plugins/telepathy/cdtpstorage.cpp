@@ -35,6 +35,8 @@
 
 #include <seasidecache.h>
 
+#include "cdtpaliasname.h"
+
 #include <QContact>
 #include <QContactManager>
 #include <QContactDetail>
@@ -412,6 +414,19 @@ static void output(const QContact &contact)
         qCDebug(lcContactsd) << "  Detail:" << detailType(detail);
         output(detail);
     }
+}
+
+// The name a contact takes from its alias, kept as the name's custom label.
+QContactName nameFromAlias(QContactName name, const QString &alias)
+{
+    name.setPrefix(QString());
+    name.setFirstName(QString());
+    name.setMiddleName(QString());
+    name.setLastName(QString());
+    name.setSuffix(QString());
+    SeasideCache::decomposeDisplayLabel(alias, &name);
+    name.setValue(QContactName::FieldCustomLabel, alias);
+    return name;
 }
 
 bool storeContactDetail(QContact &contact, QContactDetail &detail, const QString &location)
@@ -1355,6 +1370,14 @@ CDTpContact::Changes updateContactDetails(QNetworkAccessManager &network, QConta
 
         const QString newNickname(contact->alias().trimmed());
         if (nickname.nickname() != newNickname) {
+            const QContactName name(existing.detail<QContactName>());
+            if (!newNickname.isEmpty() && cdtpNameFollowsAlias(name, nickname.nickname())) {
+                QContactName newName(nameFromAlias(name, newNickname));
+                if (!storeContactDetail(existing, newName, SRC_LOC)) {
+                    qCWarning(lcContactsd) << SRC_LOC << "Unable to save name to contact for:" << contactAddress;
+                }
+            }
+
             nickname.setNickname(newNickname);
 
             if (!storeContactDetail(existing, nickname, SRC_LOC)) {
@@ -2078,11 +2101,7 @@ bool CDTpStorage::initializeNewContact(QContact &newContact, CDTpAccountPtr acco
 
     // Initially we will have no name detail - try to extract it from the alias
     if (!alias.isEmpty()) {
-        QContactName name;
-
-        SeasideCache::decomposeDisplayLabel(alias, &name);
-
-        name.setValue(QContactName::FieldCustomLabel, alias);
+        QContactName name(nameFromAlias(QContactName(), alias));
 
         if (!storeContactDetail(newContact, name, SRC_LOC)) {
             qCWarning(lcContactsd) << SRC_LOC << "Unable to save name to contact for:" << contactAddress;
