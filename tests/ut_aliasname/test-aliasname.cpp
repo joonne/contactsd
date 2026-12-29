@@ -1,5 +1,6 @@
 #include "cdtpaliasname.h"
 #include "cdtpchanges.h"
+#include "cdtprostercache.h"
 
 // The extensions' definitions, as the plugin links them.
 #include <qcontactoriginmetadata_impl.h>
@@ -66,6 +67,39 @@ private slots:
     void aChangeOfAliasStoresTheName()
     {
         QVERIFY(cdtpChangedDetails(CDTpContact::Alias).contains(QContactName::Type));
+    }
+
+    void aRosterCacheOfAnotherVersionIsNotRead()
+    {
+        QByteArray data;
+        QDataStream out(&data, QIODevice::WriteOnly);
+        out << (CDTpRosterCacheVersion + 1) << QHash<QString, int>({ { QStringLiteral("id1"), 1 } });
+
+        QDataStream in(data);
+        QVERIFY((cdtpReadRosterCache<QHash<QString, int>>(in).isEmpty()));
+    }
+
+    void aRosterCacheOfThisVersionIsRead()
+    {
+        const QHash<QString, int> cache({ { QStringLiteral("id1"), 1 } });
+        QByteArray data;
+        QDataStream out(&data, QIODevice::WriteOnly);
+        out << CDTpRosterCacheVersion << cache;
+
+        QDataStream in(data);
+        QCOMPARE((cdtpReadRosterCache<QHash<QString, int>>(in)), cache);
+    }
+
+    // Contacts stored before their names followed their aliases are
+    // synchronised in full once, to name them.
+    void aRosterCacheFromBeforeNamesFollowedAliasesIsNotRead()
+    {
+        QByteArray data;
+        QDataStream out(&data, QIODevice::WriteOnly);
+        out << 1 << QHash<QString, int>({ { QStringLiteral("id1"), 1 } });
+
+        QDataStream in(data);
+        QVERIFY((cdtpReadRosterCache<QHash<QString, int>>(in).isEmpty()));
     }
 };
 

@@ -28,9 +28,10 @@
 
 #include "cdtpaccount.h"
 #include "base-plugin.h"
+#include "cdtprostercache.h"
 
 namespace CDTpAccountCache {
-    static int Version = 1;
+    static const int Version = CDTpRosterCacheVersion;
 
     static QString cacheFilePath(const CDTpAccount *account) {
         return Contactsd::BasePlugin::cacheDir().absoluteFilePath(account->account()->objectPath().replace(QLatin1Char('/'), QLatin1Char('_')));

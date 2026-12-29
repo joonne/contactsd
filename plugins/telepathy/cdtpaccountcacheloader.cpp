@@ -62,16 +62,13 @@ void CDTpAccountCacheLoader::run()
         return;
     }
 
-    int cacheVersion;
-    stream >> cacheVersion;
-
-    if (cacheVersion != CDTpAccountCache::Version) {
-        qCWarning(lcContactsd) << "Wrong cache version for file" << cacheFile.fileName();
+    const QHash<QString, CDTpContact::Info> cache(
+            cdtpReadRosterCache<QHash<QString, CDTpContact::Info>>(stream));
+    if (cache.isEmpty()) {
+        qCWarning(lcContactsd) << "No cache of this version in file" << cacheFile.fileName();
         cacheFile.remove();
+        return;
     }
-
-    QHash<QString, CDTpContact::Info> cache;
-    stream >> cache;
 
     mAccount->setRosterCache(cache);
 

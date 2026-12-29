@@ -55,7 +55,8 @@ HEADERS  = cdtpaccount.h \
     devicepresenceadaptor.h \
     cdtpavatarupdate.h \
     cdtpaliasname.h \
-    cdtpchanges.h
+    cdtpchanges.h \
+    cdtprostercache.h
 
 SOURCES  = cdtpaccount.cpp \
     cdtpaccountcacheloader.cpp \
