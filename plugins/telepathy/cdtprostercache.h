@@ -12,8 +12,9 @@
 
 // The version of the roster cache's format. A new version synchronises the
 // contacts in full once: 2, as names now follow aliases; 3, as a rename now
-// stores the display label.
-static const int CDTpRosterCacheVersion = 3;
+// stores the display label; 4, as avatars are now copied for readers of
+// contacts.
+static const int CDTpRosterCacheVersion = 4;
 
 // The roster cache a stream holds; none if written in another version.
 template<typename Cache>

@@ -55,6 +55,7 @@ HEADERS  = cdtpaccount.h \
     devicepresenceadaptor.h \
     cdtpavatarupdate.h \
     cdtpaliasname.h \
+    cdtpavatarcopy.h \
     cdtpchanges.h \
     cdtprostercache.h
 
@@ -70,6 +71,7 @@ SOURCES  = cdtpaccount.cpp \
     devicepresenceadaptor.cpp \
     cdtpavatarupdate.cpp \
     cdtpaliasname.cpp \
+    cdtpavatarcopy.cpp \
     cdtpchanges.cpp
 
 VERSIONED_PACKAGENAME=contactsd-1.0

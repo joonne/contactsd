@@ -115,6 +115,18 @@ private slots:
         QVERIFY((cdtpReadRosterCache<QHash<QString, int>>(in).isEmpty()));
     }
 
+    // Contacts stored before their avatars were copied for readers of
+    // contacts are synchronised in full once more, to copy them.
+    void aRosterCacheFromBeforeAvatarsWereCopiedIsNotRead()
+    {
+        QByteArray data;
+        QDataStream out(&data, QIODevice::WriteOnly);
+        out << 3 << QHash<QString, int>({ { QStringLiteral("id1"), 1 } });
+
+        QDataStream in(data);
+        QVERIFY((cdtpReadRosterCache<QHash<QString, int>>(in).isEmpty()));
+    }
+
     // A contact without a cached record, as after a new cache version, is
     // stored whole, even with nothing of it changed.
     void aContactWithoutACachedRecordIsStoredWhole()

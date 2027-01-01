@@ -36,6 +36,7 @@
 #include <seasidecache.h>
 
 #include "cdtpaliasname.h"
+#include "cdtpavatarcopy.h"
 #include "cdtpchanges.h"
 
 #include <QContact>
@@ -50,6 +51,7 @@
 
 #include <QContactAddress>
 #include <QContactAvatar>
+#include <QStandardPaths>
 #include <QContactBirthday>
 #include <QContactDisplayLabel>
 #include <QContactEmailAddress>
@@ -1804,6 +1806,13 @@ CDTpContact::Changes updateContactDetails(QNetworkAccessManager &network, QConta
         QString avatarPath(contactWrapper->largeAvatarPath());
         if (avatarPath.isEmpty()) {
             avatarPath = contact->avatarData().fileName;
+        }
+        // Telepathy's avatar cache is private to it, and apps that read
+        // contacts may not open it: store a copy where contacts' avatars are
+        // kept for them.
+        if (!avatarPath.isEmpty()) {
+            avatarPath = cdtpAvatarCopy(avatarPath, QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+                                                    + QStringLiteral("/data/avatars"));
         }
 
         QContactAvatar avatar = existing.detail<QContactAvatar>();
